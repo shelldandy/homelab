@@ -1,0 +1,47 @@
+services:
+  arcane:
+    image: ghcr.io/getarcaneapp/manager:latest
+    container_name: arcane
+    restart: unless-stopped
+    environment:
+      ARCANE_APP_URL: "https://${SUBDOMAIN}.bowline.im"
+      ARCANE_ENCRYPTION_KEY: ${ARCANE_ENCRYPTION_KEY}
+      PUID: ${PUID}
+      PGID: ${PGID}
+      TZ: ${TZ}
+      # Homelab repo checkout, mounted at the same path so relative bind
+      # mounts (./config) and per-service .env files resolve identically.
+      ARCANE_PROJECTS_DIRECTORY: ${PROJECTS_PATH}
+      # Detect updates only; applying them is a manual click in the UI.
+      ARCANE_POLLING_ENABLED: "true"
+      # Optional, raises GitHub rate limits for release-note lookups.
+      ARCANE_GITHUB_TOKEN: ${ARCANE_GITHUB_TOKEN:-}
+      # Pocket ID SSO (callback: https://<subdomain>.bowline.im/auth/oidc/callback)
+      ARCANE_OIDC_ENABLED: "true"
+      ARCANE_OIDC_PROVIDER_NAME: "Pocket ID"
+      ARCANE_OIDC_ISSUER_URL: ${OIDC_ISSUER_URL}
+      ARCANE_OIDC_CLIENT_ID: ${OIDC_CLIENT_ID}
+      ARCANE_OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET}
+      ARCANE_OIDC_SCOPES: "openid email profile groups"
+      ARCANE_OIDC_ROLE_MAPPINGS: '[{"claimValue":"${OIDC_ADMIN_GROUP}","roleId":"role_admin"}]'
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${CONFIG_PATH}:/app/data
+      - ${PROJECTS_PATH}:${PROJECTS_PATH}
+    healthcheck:
+      test: ["CMD", "./arcane", "health", "--timeout", "2s"]
+      interval: 1m
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.${SUBDOMAIN}.rule=Host(`${SUBDOMAIN}.bowline.im`)"
+      - "traefik.http.services.${SUBDOMAIN}.loadbalancer.server.port=3552"
+      - "docker-volume-backup.stop-during-backup=true"
+    networks:
+      - frontend
+
+networks:
+  frontend:
+    external: true

@@ -1,4 +1,4 @@
-CORE_SERVICES = traefik pocket-id adguard vaultwarden home-assistant tailscale
+CORE_SERVICES = traefik pocket-id arcane adguard vaultwarden home-assistant tailscale
 MEDIA_SERVICES = qbittorrent arr jellyfin navidrome metube grafana pinchflat
 PHOTO_SERVICES = immich
 UTILITIES_SERVICES = forgejo karakeep booklore umami rss mealie homepage degoog ollama spraywall

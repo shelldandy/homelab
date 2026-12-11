@@ -159,3 +159,7 @@
         icon: pocket-id.svg
         href: https://auth.bowline.im
         description: SSO provider
+    - Arcane:
+        icon: arcane.svg
+        href: https://arcane.bowline.im
+        description: Container updates
