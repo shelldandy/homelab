@@ -1,13 +1,15 @@
 services:
   pocketid:
     container_name: pocketid
-    image: ghcr.io/pocket-id/pocket-id:v2
+    image: ghcr.io/pocket-id/pocket-id:v3
+    user: "1000:1000"
     restart: unless-stopped
     env_file: .env
     ports:
       - 1411:1411
     volumes:
       - "${CONFIG_PATH}:/app/data"
+      - "${HOST_CACHE_PATH}:/app/cache"
     # Optional healthcheck
     healthcheck:
       test: ["CMD", "/app/pocket-id", "healthcheck"]
