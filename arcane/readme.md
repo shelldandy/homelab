@@ -32,9 +32,19 @@ Upstream: https://github.com/getarcaneapp/arcane · Docs: https://getarcane.app/
    make start-arcane
    ```
 
-5. Visit `https://arcane.bowline.im` and sign in with Pocket ID.
-   If SSO fails, use `https://arcane.bowline.im/login/backup` with user `arcane` and the password in
+5. Visit `https://arcane.bowline.im`. It redirects straight to Pocket ID.
+
+## Login
+
+Login is SSO only (`ARCANE_AUTH_LOCAL_ENABLED=false`). There is no username/password login and no
+self-signup. Arcane creates an account the first time someone signs in through Pocket ID.
+
+If Pocket ID is down or the OIDC config is broken:
+
+1. Set `ARCANE_AUTH_LOCAL_ENABLED: "true"` in `docker-compose.yml` and run `docker compose up -d`.
+2. Sign in at `https://arcane.bowline.im/login/backup` with user `arcane` and the password in
    `${CONFIG_PATH}/initial-admin-password`.
+3. Fix the problem, then set it back to `"false"`.
 
 ## Updating containers
 
